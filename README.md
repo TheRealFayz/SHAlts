@@ -88,6 +88,7 @@ Open the Settings tab (the gear) to:
 - show or hide the minimap button
 - turn cooldown alerts on or off, or test one
 - choose which cooldowns to track, and start custom timers
+- hide any tabs you do not use with **Choose tabs** (all are on by default, and Settings itself is always shown)
 - turn the reset sound alerts and the reset announcements on or off
 - turn sharing between accounts on or off
 - rescan the current character

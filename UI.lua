@@ -19,17 +19,37 @@ local MIN_SCALE, MAX_SCALE = .6, 1.6
 S.tab = "bags"
 
 local TABS = {
-	{ key = "bags",     tip = "Bags",        icon = "Interface\\Icons\\INV_Misc_Bag_08" },
-	{ key = "bank",     tip = "Bank",        icon = "Interface\\Icons\\INV_Misc_Bag_10" },
-	{ key = "mail",     tip = "Mailbox",     icon = "Interface\\Icons\\INV_Letter_15" },
-	{ key = "profs",    tip = "Professions", icon = "Interface\\Icons\\Trade_Alchemy" },
-	{ key = "gear",     tip = "Gear",        icon = "Interface\\Icons\\INV_Chest_Plate07" },
-	{ key = "cd",       tip = "Cooldowns and timers", icon = "Interface\\Icons\\INV_Misc_PocketWatch_01" },
-	{ key = "raids",    tip = "Raids: server resets and who is saved", icon = "Interface\\Icons\\INV_Misc_Map_01" },
-	{ key = "irc",      tip = "IRC: instance resets and raid lockouts", icon = "Interface\\Icons\\Spell_Nature_NatureTouchGrow" },
-	{ key = "info",     tip = "Reputation, PvP and time played", icon = "Interface\\Icons\\INV_Misc_Note_01" },
-	{ key = "settings", tip = "Settings",    icon = "Interface\\Icons\\INV_Misc_Gear_01" },
+	{ key = "bags", name = "Bags",     tip = "Bags",        icon = "Interface\\Icons\\INV_Misc_Bag_08" },
+	{ key = "bank", name = "Bank",     tip = "Bank",        icon = "Interface\\Icons\\INV_Misc_Bag_10" },
+	{ key = "mail", name = "Mailbox",     tip = "Mailbox",     icon = "Interface\\Icons\\INV_Letter_15" },
+	{ key = "profs", name = "Professions",    tip = "Professions", icon = "Interface\\Icons\\Trade_Alchemy" },
+	{ key = "gear", name = "Gear",     tip = "Gear",        icon = "Interface\\Icons\\INV_Chest_Plate07" },
+	{ key = "cd", name = "Cooldowns and timers",       tip = "Cooldowns and timers", icon = "Interface\\Icons\\INV_Misc_PocketWatch_01" },
+	{ key = "raids", name = "Raids",    tip = "Raids: server resets and who is saved", icon = "Interface\\Icons\\INV_Misc_Map_01" },
+	{ key = "irc", name = "IRC (instance resets and lockouts)",      tip = "IRC: instance resets and raid lockouts", icon = "Interface\\Icons\\Spell_Nature_NatureTouchGrow" },
+	{ key = "info", name = "Reputation, PvP and time played",     tip = "Reputation, PvP and time played", icon = "Interface\\Icons\\INV_Misc_Note_01" },
+	{ key = "settings", name = "Settings", tip = "Settings",    icon = "Interface\\Icons\\INV_Misc_Gear_01" },
 }
+
+S.TabList = TABS
+
+-- tabs can be hidden in Settings; Settings itself can never be hidden
+function S.TabShown(key)
+	if key == "settings" then return true end
+	return not (S.db and S.db.tabsOff and S.db.tabsOff[key])
+end
+
+function S.SetTabShown(key, on)
+	if key == "settings" or not S.db then return end
+	if type(S.db.tabsOff) ~= "table" then S.db.tabsOff = {} end
+	if on then S.db.tabsOff[key] = nil else S.db.tabsOff[key] = true end
+	S.UIChanged()
+end
+
+function S.ShowAllTabs()
+	if S.db then S.db.tabsOff = {} end
+	S.UIChanged()
+end
 
 local BOX_BACKDROP = {
 	bgFile = "Interface\\ChatFrame\\ChatFrameBackground",
@@ -571,6 +591,31 @@ for i = 1, table.getn(TABS) do
 	tabs[i] = t
 end
 
+-- show only the tabs that are switched on, stacked from the top with no gaps
+local function LayoutTabs()
+	local slot = 0
+	for i = 1, table.getn(tabs) do
+		local t = tabs[i]
+		if S.TabShown(t.key) then
+			t:ClearAllPoints()
+			t:SetPoint("TOPLEFT", Config, "TOPLEFT", W - 4, -48 - slot * 44)
+			t:Show()
+			slot = slot + 1
+		else
+			t:Hide()
+		end
+	end
+end
+
+-- if the tab being looked at was hidden (or the window was opened to it), move to the first shown one
+local function FixTab()
+	if S.tab == "track" or S.tab == "tabs" or S.TabShown(S.tab) then return end
+	for i = 1, table.getn(TABS) do
+		if S.TabShown(TABS[i].key) then S.tab = TABS[i].key; return end
+	end
+	S.tab = "settings"
+end
+
 -------------------------------------------------------------------------------
 -- Settings tab
 -------------------------------------------------------------------------------
@@ -645,6 +690,7 @@ local sortLevel = Check("SHAltsSortLevel", "Level", 170, -64, function() S.db.so
 Button("SHAltsResetSize", "Reset size", 250, -66, 110, function() UI.SetScale(1) end)
 
 SectionLabel("Features", -98)
+Button("SHAltsChooseTabs", "Choose tabs", 250, -96, 110, function() ShowTab("tabs") end)
 local minimapCheck = Check("SHAltsMinimapCheck", "Minimap button", 20, -120, function(on)
 	S.db.minimapHidden = not on
 	if S.UpdateMinimapButton then S.UpdateMinimapButton() end
@@ -844,6 +890,9 @@ local function RefreshInner()
 		pop.data = S.SortedChars()
 		UpdatePopup()
 	end
+
+	FixTab()
+	LayoutTabs()
 
 	-- the settings tab replaces the list (typing in the search box brings the list back)
 	local showSettings = (S.tab == "settings") and edit:GetText() == ""

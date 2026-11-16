@@ -505,6 +505,38 @@ local function CooldownLines()
 	return lines
 end
 
+-- the "choose tabs" view
+local function TabChoiceLines()
+	local lines = {}
+	table.insert(lines, {
+		text = "|cffffd100< Back to settings|r", right = "",
+		action = function() GoTab("settings") end,
+	})
+	table.insert(lines, Header("Tabs to show", "click to switch"))
+	table.insert(lines, {
+		text = "|cffaaaaaaShow all|r", right = "",
+		action = function() S.ShowAllTabs() end,
+	})
+	local list = S.TabList or {}
+	for i = 1, table.getn(list) do
+		local t = list[i]
+		if t.key == "settings" then
+			table.insert(lines, { text = t.name, right = "|cff888888always shown|r",
+				tip = { t.name, "This tab is always shown so you can get back here." } })
+		else
+			local on = S.TabShown(t.key)
+			table.insert(lines, {
+				text = t.name,
+				right = on and "|cff40ff40shown|r" or "|cff888888hidden|r",
+				action = function() S.SetTabShown(t.key, not S.TabShown(t.key)) end,
+				tip = { t.name, on and "Shown in the tab list on the right." or "Hidden from the tab list.", "Click to switch." },
+			})
+		end
+	end
+	table.insert(lines, Note("Hiding a tab only changes what you see. Nothing is lost."))
+	return lines
+end
+
 -- the "choose cooldowns and timers" view
 local function TrackLines()
 	local lines = {}
@@ -797,12 +829,13 @@ end
 -------------------------------------------------------------------------------
 -- Entry point for the window
 -------------------------------------------------------------------------------
--- tab: "bags" | "bank" | "mail" | "profs" | "gear" | "cd" | "raids" | "irc" | "info" | "settings" | "track"
+-- tab: "bags" | "bank" | "mail" | "profs" | "gear" | "cd" | "raids" | "irc" | "info" | "settings" | "track" | "tabs"
 function S.BuildLines(tab, key, searchText)
 	if searchText and searchText ~= "" then return S.SearchLines(searchText) end
 	if tab == "cd" then return CooldownLines() end
 	if tab == "raids" then return RaidsLines(key) end
 	if tab == "track" then return TrackLines() end
+	if tab == "tabs" then return TabChoiceLines() end
 	if tab == "settings" then return {} end
 
 	local c = key and S.db.chars[key]

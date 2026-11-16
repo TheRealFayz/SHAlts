@@ -100,6 +100,7 @@ S.On("ADDON_LOADED", function(name)
 	if type(db.deleted) ~= "table" then db.deleted = {} end   -- key -> time it was removed
 	if type(db.alerted) ~= "table" then db.alerted = {} end   -- "key|cooldown" -> end time already announced
 	if type(db.cdOff) ~= "table" then db.cdOff = {} end       -- cooldown name -> true when switched off
+	if type(db.tabsOff) ~= "table" then db.tabsOff = {} end   -- tab key -> true when hidden
 	S.db = db
 end)
 
