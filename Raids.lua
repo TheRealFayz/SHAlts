@@ -50,8 +50,8 @@ local SET_A = {
 	raid40 = UTC(2026, 6, 17, 1),
 	ony    = UTC(2026, 6, 17, 1),
 	kara   = UTC(2026, 6, 17, 1),
-	zg     = UTC(2025, 8, 30, 3),
-	tmh    = UTC(2025, 8, 29, 3),
+	zg     = UTC(2025, 8, 30, 1),
+	tmh    = UTC(2025, 8, 29, 1),
 	eom    = UTC(2025, 4, 7, 23),
 }
 local SET_B = {
