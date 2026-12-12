@@ -78,6 +78,7 @@ local DEFAULTS = {
 	alpha = .9,
 	minimapPos = 225,
 	minimapHidden = false,
+	minimapSpin = true,    -- the logo on the minimap button does its quick spin
 	sort = "name",
 	alert = true,
 	sync = true,

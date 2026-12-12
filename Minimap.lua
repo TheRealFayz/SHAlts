@@ -1,7 +1,8 @@
 -------------------------------------------------------------------------------
 -- SHAlts minimap button. Left-click opens the window, right-click and drag
 -- moves it around the minimap. The logo does its quick spin on the same beat
--- as the window portrait, but the ring stays still here.
+-- as the window portrait, but the ring stays still here. The spin can be
+-- switched off in Settings.
 -------------------------------------------------------------------------------
 local S = SHAlts
 
@@ -19,7 +20,7 @@ local icon = button:CreateTexture(nil, "ARTWORK")
 icon:SetWidth(28); icon:SetHeight(28)
 icon:SetPoint("CENTER", button, "CENTER", 0, 0)
 icon:SetTexture(S.MEDIA .. "Logo")
-S.AddSpin(icon, button, "logo")
+S.AddSpin(icon, button, "logo", true)
 
 -- the ring is not registered for spinning. Angle 0 keeps the same zoom as
 -- the logo so the two line up.

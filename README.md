@@ -101,6 +101,7 @@ Open the Settings tab (the gear) to:
 - change the window opacity or reset its size
 - sort alts by name or level
 - show or hide the minimap button
+- turn the spin of the minimap button logo on or off
 - turn cooldown alerts on or off, or test one
 - choose which cooldowns to track, and start custom timers
 - hide any tabs you do not use with **Choose tabs** (all are on by default, and Settings itself is always shown)

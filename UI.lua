@@ -86,11 +86,12 @@ function S.SetSpinAngle(tex, a)
 end
 
 -- kind "ring": turns nonstop. kind "logo": spins once per ring turn.
-function S.AddSpin(tex, owner, kind)
+-- minimap = true marks the minimap button's logo, which has its own on/off setting.
+function S.AddSpin(tex, owner, kind, minimap)
 	S.SetSpinAngle(tex, 0)
 	local list = spinList
 	if kind == "ring" then list = ringList end
-	table.insert(list, { tex = tex, owner = owner })
+	table.insert(list, { tex = tex, owner = owner, minimap = minimap })
 end
 
 local spinFrame = CreateFrame("Frame")
@@ -105,9 +106,16 @@ spinFrame:SetScript("OnUpdate", function()
 	if t < 1 then
 		local eased = t * t * (3 - 2 * t)   -- ease in and out
 		local angle = -2 * math.pi * eased
+		local mmSpin = not (S.db and S.db.minimapSpin == false)
 		for i = 1, table.getn(spinList) do
 			local e = spinList[i]
-			if e.owner:IsVisible() then S.SetSpinAngle(e.tex, angle) end
+			if e.minimap and not mmSpin then
+				-- switched off: hold the logo still (once)
+				if not e.still then S.SetSpinAngle(e.tex, 0); e.still = true end
+			else
+				e.still = nil
+				if e.owner:IsVisible() then S.SetSpinAngle(e.tex, angle) end
+			end
 		end
 		spinResting = false
 	elseif not spinResting then
@@ -702,7 +710,21 @@ local syncCheck = Check("SHAltsSyncCheck", "Share between accounts", 190, -144, 
 	S.db.sync = on
 	if on and S.Sync then S.Sync() end
 end)
-local syncNote = Note("", 214, -170, 150)
+-- the hint that used to sit under this box is a tooltip now, to make room for the spin option
+syncCheck:SetScript("OnEnter", function()
+	GameTooltip:SetOwner(this, "ANCHOR_RIGHT")
+	GameTooltip:SetText("Share between accounts")
+	if S.SyncAvailable and S.SyncAvailable() then
+		GameTooltip:AddLine("Alts from your other accounts show up here too.", 1, 1, 1, 1)
+	else
+		GameTooltip:AddLine("Needs SuperWoW. Without it each account only sees its own alts.", 1, 1, 1, 1)
+	end
+	GameTooltip:Show()
+end)
+syncCheck:SetScript("OnLeave", function() GameTooltip:Hide() end)
+local spinCheck = Check("SHAltsMinimapSpinCheck", "Minimap button spin", 190, -168, function(on)
+	S.db.minimapSpin = on
+end)
 Button("SHAltsTestAlert", "Test alert", 20, -198, 100, function() S.ShowAlertPreview() end)
 Button("SHAltsRescan", "Rescan", 126, -198, 100, function()
 	S.ScanAll()
@@ -788,11 +810,7 @@ local function RefreshSettings()
 	resetAlertCheck:SetChecked(S.db.resetAlerts and 1 or nil)
 	announceCheck:SetChecked(S.db.resetAnnounce and 1 or nil)
 	syncCheck:SetChecked(S.db.sync and 1 or nil)
-	if S.SyncAvailable and S.SyncAvailable() then
-		syncNote:SetText("Alts from your other accounts show up here too.")
-	else
-		syncNote:SetText("Needs SuperWoW. Without it each account only sees its own alts.")
-	end
+	spinCheck:SetChecked(S.db.minimapSpin ~= false and 1 or nil)
 end
 
 -------------------------------------------------------------------------------
