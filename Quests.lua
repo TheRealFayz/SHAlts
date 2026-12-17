@@ -4,7 +4,7 @@
 -- The game gives an addon no list of finished quests, so this watches for the
 -- quest being handed in. A turn-in is only counted once the quest is gone from the
 -- quest log afterwards, so a failed hand-in or an abandoned quest is not mistaken
--- for a finished one. The week starts on Thursday at server midnight.
+-- for a finished one. The week turns over when the 40 man raids reset.
 -------------------------------------------------------------------------------
 local S = SHAlts
 

@@ -113,18 +113,14 @@ function S.RaidSchedule(now)
 	return out, assumed
 end
 
--- The weekly quest week runs Thursday to Thursday and turns over at server midnight,
--- the same moment the Darkmoon Faire changes place. Returns when this week started
--- and when the next begins (real clock seconds).
+-- The weekly quest resets at the same moment as the 40 man raids. Returns when this
+-- week started and when the next begins (real clock seconds).
 function S.WeeklyQuestWindow(now)
 	now = now or time()
-	local t = date("*t", now)
-	local shift = 0
-	if not (t and t.isdst) then shift = 3600 end
-	local sday = math.floor((now - shift) / DAY)
-	-- day number 0 was a Thursday, so every multiple of 7 starts a new week
-	local week = math.floor(sday / 7)
-	return week * 7 * DAY + shift, (week + 1) * 7 * DAY + shift
+	local list = S.RaidSchedule(now)
+	for i = 1, table.getn(list) do
+		if list[i].group == "raid40" then return list[i].prevAt, list[i].nextAt end
+	end
 end
 
 -- Battleground of the day and the Darkmoon Faire location. Both follow the server's

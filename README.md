@@ -68,12 +68,12 @@ You can also start a timer of your own for anything you want to keep an eye on, 
 The Raids tab has three parts, all separate from your own reset timers.
 
 - **Server raid resets** lists every raid on its own line with its size range and when it resets for everyone, so you know when you can run it again. The raids are grouped under a "7 Day Reset", "5 Day Reset" or "3 Day Reset" label, and raids in a group reset at the same time.
-- **Server events** shows the battleground of the day and tomorrow's, and where the Darkmoon Faire is. The Faire moves out every Wednesday and is back the next day in the other place. It also shows which Edge of Madness boss is up right now, like Edge of Madness 14 Day Rotation (Wushoolay), and a countdown to the next Weekly Dungeon Quest reset on Thursday at server midnight.
+- **Server events** shows the battleground of the day and tomorrow's, and where the Darkmoon Faire is. The Faire moves out every Wednesday and is back the next day in the other place. It also shows which Edge of Madness boss is up right now, like Edge of Madness 14 Day Rotation (Wushoolay), and a countdown to the next Weekly Dungeon Quest reset, which is when the 40 man raids reset.
 - **Saved to raids** lists the raids the character picked in the dropdown is saved to, and how long until each save runs out. Pick your Mage from the dropdown while playing your Paladin to check its Zul'Gurub save without logging over. A character's saves are recorded when you play it, so log in on each character once.
 
 ## Weekly Dungeon Quest
 
-The game does not tell an addon which quests you have finished, so SHAlts watches for you handing in *Call to Arms: Dungeon Delving*. A hand-in only counts once the quest has left your quest log, so a failed turn-in or an abandoned quest is not counted as done. Each character is tracked on its own, and the week turns over on Thursday at server midnight. Type `/shalts quest` to see where the current character stands. A character that did the quest before you installed the addon shows as not done until you hand it in once.
+The game does not tell an addon which quests you have finished, so SHAlts watches for you handing in *Call to Arms: Dungeon Delving*. A hand-in only counts once the quest has left your quest log, so a failed turn-in or an abandoned quest is not counted as done. Each character is tracked on its own, and the week turns over when the 40 man raids reset. Type `/shalts quest` to see where the current character stands. A character that did the quest before you installed the addon shows as not done until you hand it in once.
 
 ## Login reminders
 
