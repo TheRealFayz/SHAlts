@@ -115,7 +115,18 @@ button:SetScript("OnLeave", function()
 	GameTooltip:Hide()
 end)
 
--- a short flash on the button, used by the reset alerts
+-- a short flash on the button, used by the reset alerts. It runs on its own timer
+-- instead of the game's UIFrameFlash, which is written for frames, not textures.
+local FLASH_TIME = 2.4      -- seconds the flash lasts
+local FLASH_CYCLE = .9      -- fade in .3, fade out .3, dark .3
+local flashFrame = CreateFrame("Frame")
+local flashClock = 0
+
+local function FlashStop()
+	flashFrame:SetScript("OnUpdate", nil)
+	if button.flash then button.flash:Hide() end
+end
+
 function S.FlashMinimapButton()
 	if not button.flash then
 		local f = button:CreateTexture(nil, "OVERLAY")
@@ -125,7 +136,17 @@ function S.FlashMinimapButton()
 		f:SetPoint("CENTER", button, "CENTER", 0, 0)
 		button.flash = f
 	end
-	if UIFrameFlash then UIFrameFlash(button.flash, 0.3, 0.3, 2.4, false, 0, 0.3) end
+	flashClock = 0
+	button.flash:SetAlpha(0)
+	button.flash:Show()
+	flashFrame:SetScript("OnUpdate", function()
+		flashClock = flashClock + (arg1 or 0)
+		if flashClock >= FLASH_TIME then FlashStop(); return end
+		local p = math.mod(flashClock, FLASH_CYCLE) / FLASH_CYCLE
+		local a = 0
+		if p < .333 then a = p / .333 elseif p < .667 then a = 1 - (p - .333) / .333 end
+		button.flash:SetAlpha(a)
+	end)
 end
 
 button:RegisterForDrag("RightButton")
